@@ -17,7 +17,18 @@ run :: proc(part: util.Part, input: string) -> string {
 }
 
 part_1 :: proc(input: string) -> int {
-	return 0
+	floor := 0
+	for char in input {
+		switch char {
+		case '(':
+			floor += 1
+		case ')':
+			floor -= 1
+		case:
+			panic("unexpected char in input")
+		}
+	}
+	return floor
 }
 
 part_2 :: proc(input: string) -> string {
@@ -26,5 +37,13 @@ part_2 :: proc(input: string) -> string {
 
 @(test)
 part_1_test :: proc(t: ^testing.T) {
-	testing.expect(t, part_1("") == 0)
+	testing.expect(t, part_1("(())") == 0)
+	testing.expect(t, part_1("()()") == 0)
+	testing.expect(t, part_1("(((") == 3)
+	testing.expect(t, part_1("(()(()(") == 3)
+	testing.expect(t, part_1("))(((((") == 3)
+	testing.expect(t, part_1("())") == -1)
+	testing.expect(t, part_1("))(") == -1)
+	testing.expect(t, part_1(")))") == -3)
+	testing.expect(t, part_1(")())())") == -3)
 }
