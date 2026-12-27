@@ -11,8 +11,9 @@ import "util"
 
 import "day01"
 import "day02"
+import "day03"
 
-days := [?]proc(part: util.Part, input: string) -> string{day01.run, day02.run}
+days := [?]proc(part: util.Part, input: string) -> string{day01.run, day02.run, day03.run}
 
 main :: proc() {
 	defer free_all(context.temp_allocator)
