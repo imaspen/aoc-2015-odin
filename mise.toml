@@ -2,3 +2,65 @@
 odin = "latest"
 ols = "latest"
 tree-sitter = "latest"
+
+[tasks.format]
+run = "odinfmt . -w"
+
+[tasks.build]
+run = "odin build main -o:speed"
+sources = ["main/**/*.odin"]
+outputs = ["main.bin"]
+
+[tasks."run:debug"]
+alias = "rd"
+raw = true
+run = "odin run main -o:none -debug --"
+
+[tasks."run:release"]
+alias = "rr"
+depends = ["build"]
+run = "./main.bin"
+
+[tasks.test]
+raw = true
+run = "odin test -o:none -debug"
+sources = ["main/**/*.odin"]
+
+[tasks.watch-day]
+alias = "wd"
+raw = true
+usage = """
+arg "<day>"
+arg "<part>" default="1"
+"""
+run = [
+  "tmux splitw -vdb mise watch test $(printf 'main/day%02d' ${usage_day?})",
+  "mise watch rd -- -d ${usage_day?} -p ${usage_part?}",
+]
+
+[tasks.create-day]
+alias = "cd"
+tools = { perl = "latest" }
+depends_post = ["format"]
+usage = """
+arg "<day>"
+"""
+run = '''
+day=$(printf "%02d" ${usage_day?})
+day_dir="main/day$day"
+day_file="$day_dir/day.odin"
+day_res_file="res/day${day}.txt"
+mkdir $day_dir
+echo "package day$day" > $day_file
+tail -n+2 main/template/day.odin >> $day_file
+pbpaste > $day_res_file
+echo >> $day_res_file
+
+perl -0777 -i -pe \
+	"$(printf 's/(?<=import "day\d{2}"\n)(?=\n)/import "day%s"\n/s' $day)" \
+	main/main.odin
+
+perl -0777 -i -pe \
+	"$(printf 's/(?<=\tday\d{2}\.run,\n)(?=})/\tday%s.run,\n/s' $day)" \
+	main/main.odin
+'''
