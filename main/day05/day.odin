@@ -11,7 +11,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -43,8 +43,43 @@ part_1 :: proc(input: string) -> int {
 	return total
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	input := input
+	total := 0
+	lines: for line in strings.split_lines_iterator(&input) {
+		pair_buf := [20][2]rune{}
+		pairs := pair_buf[:0]
+		prev := [2]rune{}
+		has_repeat_pair := false
+		has_aba := false
+		for char in line {
+			if prev[0] == char {
+				has_aba = true
+			}
+
+			if !has_repeat_pair {
+				for pair in pairs {
+					if pair[0] == prev[1] && pair[1] == char {
+						has_repeat_pair = true
+						break
+					}
+				}
+			}
+
+			pairs = pair_buf[:len(pairs) + 1]
+			pair := &pairs[len(pairs) - 1]
+			pair[0] = prev[0]
+			pair[1] = prev[1]
+
+			prev[0] = prev[1]
+			prev[1] = char
+		}
+
+		if has_repeat_pair && has_aba {
+			total += 1
+		}
+	}
+	return total
 }
 
 is_vowel :: proc(ch: rune) -> bool {
@@ -88,4 +123,17 @@ part_1_test :: proc(t: ^testing.T) {
 
 
 	testing.expect_value(t, part_1(input), 2)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	input := """
+		qjhvhtzxzqqjkmpb
+		xxyxx
+		uurcxstgmygtbstg
+		ieodomkazucvgmuy
+		"""
+
+
+	testing.expect_value(t, part_2(input), 2)
 }
