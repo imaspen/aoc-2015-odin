@@ -2,6 +2,7 @@ package main
 
 import "core:flags"
 import "core:fmt"
+import "core:log"
 import "core:mem"
 import "core:os"
 import "core:strings"
@@ -9,11 +10,15 @@ import "core:strings"
 import "util"
 
 import "day01"
+import "day02"
 
-days := [?]proc(part: util.Part, input: string) -> string{day01.run}
+days := [?]proc(part: util.Part, input: string) -> string{day01.run, day02.run}
 
 main :: proc() {
 	defer free_all(context.temp_allocator)
+
+	context.logger = log.create_console_logger()
+	defer log.destroy_console_logger(context.logger)
 
 	when ODIN_DEBUG {
 		track: mem.Tracking_Allocator
@@ -22,9 +27,9 @@ main :: proc() {
 
 		defer {
 			if len(track.allocation_map) > 0 {
-				fmt.eprintf("=== %v allocations not freed: ===\n", len(track.allocation_map))
+				log.errorf("=== %v allocations not freed: ===\n", len(track.allocation_map))
 				for _, entry in track.allocation_map {
-					fmt.eprintf("- %v bytes @ %v\n", entry.size, entry.location)
+					log.errorf("- %v bytes @ %v\n", entry.size, entry.location)
 				}
 			}
 			mem.tracking_allocator_destroy(&track)
@@ -85,7 +90,8 @@ parse_args :: proc(args: []string = os.args) -> Opts {
 read_input :: proc(input_file: ^os.File) -> string {
 	input, err := os.read_entire_file(input_file, context.temp_allocator)
 	if err != nil {
-		fmt.eprintln("Failed to read input file:", os.error_string(err))
+		log.error("Failed to read input file:", os.error_string(err))
+		os.exit(1)
 	}
 	return strings.trim(string(input), "\r\n\t ")
 }
@@ -109,6 +115,6 @@ get_input_file :: proc(opts: Opts) -> ^os.File {
 		return os.stdin
 	}
 
-	fmt.eprintln("Failed to open input file:", os.error_string(err))
+	log.error("Failed to open input file:", os.error_string(err))
 	os.exit(1)
 }
