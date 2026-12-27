@@ -10,7 +10,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -31,8 +31,22 @@ part_1 :: proc(input: string) -> int {
 	return floor
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	floor := 0
+	for char, index in input {
+		switch char {
+		case '(':
+			floor += 1
+		case ')':
+			floor -= 1
+		case:
+			panic("unexpected char in input")
+		}
+		if floor == -1 {
+			return index + 1
+		}
+	}
+	panic("floor -1 never reached")
 }
 
 @(test)
@@ -46,4 +60,10 @@ part_1_test :: proc(t: ^testing.T) {
 	testing.expect(t, part_1("))(") == -1)
 	testing.expect(t, part_1(")))") == -3)
 	testing.expect(t, part_1(")())())") == -3)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	testing.expect(t, part_2(")") == 1)
+	testing.expect(t, part_2("()())") == 5)
 }
