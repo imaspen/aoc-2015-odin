@@ -8,40 +8,44 @@ import "core:text/regex"
 
 import "../util"
 
+Instructions :: map[string]Instr
+
 run :: proc(part: util.Part, input: string) -> string {
 	switch part {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
 }
 
 part_1 :: proc(input: string) -> u16 {
-	it := input
-	instrs := make(map[string]Instr)
+	instrs := parse_input(input)
+	defer delete(instrs)
+	return simplify_a(&instrs)
+}
+
+part_2 :: proc(input: string) -> u16 {
+	new_b: Operand = part_1(input)
+
+	instrs := parse_input(input)
 	defer delete(instrs)
 
-	parser := create_parser()
-	defer destroy_parser(&parser)
+	instrs["b"] = new_b
 
-	for line in strings.split_lines_iterator(&it) {
-		target, instr := parse_line(&parser, line)
-		instrs[target] = instr
-	}
+	return simplify_a(&instrs)
+}
 
-	for try_simplify(&instrs) {
+simplify_a :: proc(instrs: ^Instructions) -> u16 {
+	for try_simplify(instrs) {
 		op := instrs["a"].(Operand) or_continue
 		val := op.(u16) or_continue
 		return val
 	}
-	panic("failed to resolve 'a'")
-}
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+	panic("failed to resolve 'a'")
 }
 
 try_simplify :: proc(instrs: ^map[string]Instr) -> bool {
@@ -107,6 +111,20 @@ replace_operand :: proc(op: ^Operand, target: string, val: u16) {
 	if id, ok := op.(string); ok && id == target {
 		op^ = val
 	}
+}
+
+parse_input :: proc(input: string) -> Instructions {
+	it := input
+	instrs := make(map[string]Instr)
+	parser := create_parser()
+	defer destroy_parser(&parser)
+
+	for line in strings.split_lines_iterator(&it) {
+		target, instr := parse_line(&parser, line)
+		instrs[target] = instr
+	}
+
+	return instrs
 }
 
 Parser :: struct {
