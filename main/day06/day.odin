@@ -1,6 +1,7 @@
 package day06
 
 import "core:fmt"
+import "core:math"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
@@ -14,7 +15,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -53,8 +54,37 @@ part_1 :: proc(input: string) -> int {
 	return total
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	input := input
+
+	parser := create_parser()
+	defer destroy_parser(&parser)
+
+	state := make([][1000]int, 1000)
+	defer delete(state)
+
+	for line in strings.split_lines_iterator(&input) {
+		parse_instr(&parser, line)
+
+		for &row in state[parser.nums[1]:parser.nums[3] + 1] {
+			for &cell in row[parser.nums[0]:parser.nums[2] + 1] {
+				switch parser.instr {
+				case "turn on":
+					cell += 1
+				case "turn off":
+					cell = max(0, cell - 1)
+				case "toggle":
+					cell += 2
+				case:
+					panic("failed to parse input")
+				}
+			}
+		}
+	}
+
+	total := 0
+	for &row in state do total += math.sum(row[:])
+	return total
 }
 
 Parser :: struct {
@@ -104,4 +134,16 @@ part_1_test :: proc(t: ^testing.T) {
 
 
 	testing.expect_value(t, part_1(input), 998_996)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	input := """
+		turn on 0,0 through 0,0
+		toggle 0,0 through 999,999
+		turn off 499,499 through 500,500
+		"""
+
+
+	testing.expect_value(t, part_2(input), 1 + 2_000_000 - 4)
 }
