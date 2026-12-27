@@ -14,7 +14,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -32,8 +32,16 @@ part_1 :: proc(input: string) -> uint {
 	return min_dist
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> uint {
+	routes, locations, loc_mask := parse_input(input)
+	defer delete(routes)
+
+	max_dist := uint(0)
+	for location in locations {
+		dist := dijkstra(routes, locations, loc_mask, location, invert = true)
+		max_dist = max(max_dist, dist)
+	}
+	return max_dist
 }
 
 MAX_UINT :: ~uint(0)
@@ -43,8 +51,11 @@ dijkstra :: proc(
 	locations: Locations,
 	loc_mask: Visited,
 	start: Location,
+	invert: bool = false,
 ) -> uint {
-	q := create_pq()
+	default_dist := invert ? 0 : MAX_UINT
+
+	q := create_pq(invert)
 	defer pq.destroy(&q)
 
 	dist := make(map[State]uint)
@@ -63,7 +74,11 @@ dijkstra :: proc(
 	dist[start_state] = 0
 
 	for u in pq.pop_safe(&q) {
-		if dist[u.state] < u.dist do continue
+		if invert {
+			if dist[u.state] > u.dist do continue
+		} else {
+			if dist[u.state] < u.dist do continue
+		}
 
 		if u.visited >= loc_mask do return u.dist
 
@@ -73,7 +88,8 @@ dijkstra :: proc(
 			new_state := State{v, u.visited + {i}}
 			new_dist := u.dist + routes[{u.loc, v}]
 
-			if new_dist < (dist[new_state] or_else MAX_UINT) {
+			curr_best := dist[new_state] or_else default_dist
+			if invert && new_dist > curr_best || !invert && new_dist < curr_best {
 				dist[new_state] = new_dist
 				pq.push(&q, {new_state, new_dist})
 			}
@@ -83,11 +99,17 @@ dijkstra :: proc(
 	panic("no route found")
 }
 
-create_pq :: proc() -> (q: pq.Priority_Queue(Queue_Entry)) {
-	pq.init(pq = &q, less = proc(a, b: Queue_Entry) -> bool {
-			return a.dist < b.dist
-		}, swap = pq.default_swap_proc(Queue_Entry))
+create_pq :: proc(invert: bool = false) -> (q: pq.Priority_Queue(Queue_Entry)) {
+	pq.init(pq = &q, less = less(invert), swap = pq.default_swap_proc(Queue_Entry))
 	return
+}
+
+less :: proc(invert: bool) -> proc(a, b: Queue_Entry) -> bool {
+	if invert {
+		return proc(a, b: Queue_Entry) -> bool {return a.dist > b.dist}
+	}
+
+	return proc(a, b: Queue_Entry) -> bool {return a.dist < b.dist}
 }
 
 State :: struct {
@@ -177,4 +199,16 @@ part_1_test :: proc(t: ^testing.T) {
 
 
 	testing.expect_value(t, part_1(TEST_INPUT), 605)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	TEST_INPUT :: ```
+		London to Dublin = 464
+		London to Belfast = 518
+		Dublin to Belfast = 141
+		```
+
+
+	testing.expect_value(t, part_2(TEST_INPUT), 982)
 }
