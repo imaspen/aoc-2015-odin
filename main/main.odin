@@ -16,6 +16,7 @@ import "day04"
 import "day05"
 import "day06"
 import "day07"
+import "day08"
 
 days := [?]proc(part: util.Part, input: string) -> string {
 	day01.run,
@@ -25,6 +26,7 @@ days := [?]proc(part: util.Part, input: string) -> string {
 	day05.run,
 	day06.run,
 	day07.run,
+	day08.run,
 }
 
 main :: proc() {
