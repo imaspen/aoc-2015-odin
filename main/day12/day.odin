@@ -1,5 +1,6 @@
 package day12
 
+import "core:encoding/json"
 import "core:fmt"
 import "core:strconv"
 import "core:testing"
@@ -12,7 +13,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -25,8 +26,42 @@ part_1 :: proc(input: string) -> int {
 	return total
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	data := json.parse(input) or_else panic("failed to parse input")
+	defer json.destroy_value(data)
+	return count_value(data)
+}
+
+count_value :: proc(val: json.Value) -> int {
+	switch v in val {
+	case json.Null, json.Boolean, json.String:
+		return 0
+	case json.Integer:
+		return int(v)
+	case json.Float:
+		return int(v)
+	case json.Array:
+		return count_array(v)
+	case json.Object:
+		return count_object(v)
+	case:
+		panic("unexpected val type")
+	}
+}
+
+count_array :: proc(val: json.Array) -> int {
+	total := 0
+	for entry in val do total += count_value(entry)
+	return total
+}
+
+count_object :: proc(val: json.Object) -> int {
+	total := 0
+	for _, v in val {
+		if (v.(json.String) or_else "") == "red" do return 0
+		total += count_value(v)
+	}
+	return total
 }
 
 num_iter :: proc(str: ^string) -> (rem: int, ok := true) {
@@ -66,4 +101,12 @@ part_1_test :: proc(t: ^testing.T) {
 	testing.expect_value(t, part_1(`[-1,{"a":1}]`), 0)
 	testing.expect_value(t, part_1(`[]`), 0)
 	testing.expect_value(t, part_1(`{}`), 0)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	testing.expect_value(t, part_2(`[1,2,3]`), 6)
+	testing.expect_value(t, part_2(`[1,{"c":"red","b":2},3]`), 4)
+	testing.expect_value(t, part_2(`{"d":"red","e":[1,2,3,4],"f":5}`), 0)
+	testing.expect_value(t, part_2(`[1,"red",5]`), 6)
 }
