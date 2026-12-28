@@ -19,12 +19,18 @@ run :: proc(part: util.Part, input: string) -> string {
 
 part_1 :: proc(input: string) -> string {
 	pw := parse_password(input)
+	increment_password(&pw)
 	for invalid_password(&pw) do increment_password(&pw)
 	return format_password(pw)
 }
 
 part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+	pw := parse_password(input)
+	increment_password(&pw)
+	for invalid_password(&pw) do increment_password(&pw)
+	increment_password(&pw)
+	for invalid_password(&pw) do increment_password(&pw)
+	return format_password(pw)
 }
 
 Password :: [dynamic; 32]u8
