@@ -1,7 +1,7 @@
 package day10
 
-import "core:strings"
 import "core:fmt"
+import "core:strings"
 import "core:testing"
 
 import "../util"
@@ -11,7 +11,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -25,7 +25,7 @@ part_1 :: proc(input: string, iterations: uint = 40) -> int {
 
 	strings.write_string(&sb_b, input)
 
-	for _ in 0..<iterations {
+	for _ in 0 ..< iterations {
 		count_str(&sb_a, strings.to_string(sb_b))
 		sb_a, sb_b = sb_b, sb_a
 	}
@@ -33,8 +33,8 @@ part_1 :: proc(input: string, iterations: uint = 40) -> int {
 	return strings.builder_len(sb_b)
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	return part_1(input, 50)
 }
 
 count_str :: proc(sb: ^strings.Builder, input: string) {
