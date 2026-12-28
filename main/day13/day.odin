@@ -14,7 +14,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -43,8 +43,33 @@ part_1 :: proc(input: string) -> int {
 	return max_diff
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	dyn_ids, seat_scores := parse_input(input)
+	defer delete(dyn_ids)
+	defer delete(seat_scores)
+
+	for id in dyn_ids {
+		seat_scores[{id, 'U'}] = 0
+		seat_scores[{'U', id}] = 0
+	}
+	append(&dyn_ids, 'U')
+
+	ids := dyn_ids[:]
+
+	it := slice.make_permutation_iterator(ids)
+	defer slice.destroy_permutation_iterator(it)
+
+	max_diff := 0
+	for slice.permute(&it) {
+		total := seat_scores[{slice.last(ids), ids[0]}]
+		total += seat_scores[{ids[0], slice.last(ids)}]
+		for i := 0; i + 1 < len(ids); i += 1 {
+			total += seat_scores[{ids[i], ids[i + 1]}]
+			total += seat_scores[{ids[i + 1], ids[i]}]
+		}
+		max_diff = max(max_diff, total)
+	}
+	return max_diff
 }
 
 Id_List :: [dynamic]Id
