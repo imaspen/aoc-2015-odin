@@ -12,7 +12,7 @@ run :: proc(part: util.Part, input: string) -> string {
 	case .One:
 		return fmt.tprint(part_1(input))
 	case .Two:
-		return part_2(input)
+		return fmt.tprint(part_2(input))
 	case:
 		panic("unexpected part")
 	}
@@ -41,8 +41,28 @@ part_1 :: proc(input: string) -> int {
 	return best
 }
 
-part_2 :: proc(input: string) -> string {
-	return "part 2 unimplemented"
+part_2 :: proc(input: string) -> int {
+	ingredients := parse_ingredients(input)
+	n := len(ingredients)
+
+	best := 0
+	iter := make_amount_iterator(n)
+	amount_loop: for amounts in next_amounts(&iter) {
+		sums := identity_ingredient(0)
+		for i in 0 ..< n {
+			sums += ingredients[i] * identity_ingredient(amounts[i])
+		}
+		if sums[.Calories] != 500 do continue
+		prod := 1
+		for amount, key in sums {
+			if key == .Calories do continue
+			if amount <= 0 do continue amount_loop
+			prod *= amount
+		}
+		best = max(best, prod)
+	}
+
+	return best
 }
 
 Amount_Iterator :: struct {
@@ -138,4 +158,14 @@ part_1_test :: proc(t: ^testing.T) {
 		```
 
 	testing.expect_value(t, part_1(TEST_INPUT), 62842880)
+}
+
+@(test)
+part_2_test :: proc(t: ^testing.T) {
+	TEST_INPUT :: ```
+		Butterscotch: capacity -1, durability -2, flavor 6, texture 3, calories 8
+		Cinnamon: capacity 2, durability 3, flavor -2, texture -1, calories 3
+		```
+
+	testing.expect_value(t, part_2(TEST_INPUT), 57600000)
 }
