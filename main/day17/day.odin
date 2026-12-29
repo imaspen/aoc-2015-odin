@@ -35,8 +35,30 @@ part_1 :: proc(input: string, store := 150) -> int {
 	return matches
 }
 
-part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+part_2 :: proc(input: string, store := 150) -> int {
+	buckets := parse_input(input)
+
+	matches := make(map[int]int)
+	defer delete(matches)
+	for n in 1 ..< (1 << uint(len(buckets))) {
+		n := n
+		total := 0
+		used := 0
+		for val in buckets {
+			if (n & 1) == 1 {
+				total += val
+				used += 1
+			}
+			n >>= 1
+		}
+		if total == store {
+			matches[used] += 1
+		}
+	}
+
+	best_key := len(matches)
+	for k in matches do best_key = min(k, best_key)
+	return matches[best_key]
 }
 
 parse_input :: proc(input: string) -> (res: Ints) {
@@ -57,5 +79,5 @@ part_1_test :: proc(t: ^testing.T) {
 
 @(test)
 part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
+	testing.expect_value(t, part_2("20\n15\n10\n5\n5", 25), 3)
 }
