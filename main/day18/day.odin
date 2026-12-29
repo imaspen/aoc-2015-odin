@@ -31,40 +31,64 @@ part_1 :: proc(input: string, steps := 100) -> int {
 	total := 0
 	for y in 0 ..< dim {
 		for x in 0 ..< dim {
-			if light_on(lights, x, y) do total += 1
+			if light_on(lights, x, y, dim) do total += 1
 		}
 	}
 	return total
 }
 
-part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
-}
+part_2 :: proc(input: string, steps := 100) -> int {
+	lights, dim := parse_input(input)
+	defer delete(lights)
+	next_lights := make([]bool, 100 * 100)
+	defer delete(next_lights)
 
-step :: proc(lights, result: []bool, dim: int) {
+	for _ in 0 ..< steps {
+		step(lights, next_lights, dim, true)
+		lights, next_lights = next_lights, lights
+	}
+
+	total := 0
 	for y in 0 ..< dim {
 		for x in 0 ..< dim {
-			on := light_on(lights, x, y)
-			nbors := neighbors_on(lights, x, y)
+			if light_on(lights, x, y, dim, true) do total += 1
+		}
+	}
+	return total
+}
+
+step :: proc(lights, result: []bool, dim: int, corners_stuck := false) {
+	for y in 0 ..< dim {
+		for x in 0 ..< dim {
+			on := light_on(lights, x, y, dim, corners_stuck)
+			nbors := neighbors_on(lights, x, y, dim, corners_stuck)
 			next_on := nbors == 3 || (on && nbors == 2)
 			set_light(result, x, y, next_on)
 		}
 	}
 }
 
-neighbors_on :: proc(lights: []bool, x, y: int) -> (total := 0) {
-	if light_on(lights, x - 1, y - 1) do total += 1
-	if light_on(lights, x + 0, y - 1) do total += 1
-	if light_on(lights, x + 1, y - 1) do total += 1
-	if light_on(lights, x - 1, y + 0) do total += 1
-	if light_on(lights, x + 1, y + 0) do total += 1
-	if light_on(lights, x - 1, y + 1) do total += 1
-	if light_on(lights, x + 0, y + 1) do total += 1
-	if light_on(lights, x + 1, y + 1) do total += 1
+neighbors_on :: proc(lights: []bool, x, y, dim: int, corners_stuck := false) -> (total := 0) {
+	if light_on(lights, x - 1, y - 1, dim, corners_stuck) do total += 1
+	if light_on(lights, x + 0, y - 1, dim, corners_stuck) do total += 1
+	if light_on(lights, x + 1, y - 1, dim, corners_stuck) do total += 1
+	if light_on(lights, x - 1, y + 0, dim, corners_stuck) do total += 1
+	if light_on(lights, x + 1, y + 0, dim, corners_stuck) do total += 1
+	if light_on(lights, x - 1, y + 1, dim, corners_stuck) do total += 1
+	if light_on(lights, x + 0, y + 1, dim, corners_stuck) do total += 1
+	if light_on(lights, x + 1, y + 1, dim, corners_stuck) do total += 1
 	return
 }
 
-light_on :: proc(lights: []bool, x, y: int) -> bool {
+light_on :: proc(lights: []bool, x, y, dim: int, corners_stuck := false) -> bool {
+	if corners_stuck {
+		n := dim - 1
+		if x == 0 && y == 0 do return true
+		if x == 0 && y == n do return true
+		if x == n && y == 0 do return true
+		if x == n && y == n do return true
+	}
+
 	return 0 <= x && x < 100 && 0 <= y && y < 100 && lights[y * 100 + x]
 }
 
@@ -104,5 +128,14 @@ part_1_test :: proc(t: ^testing.T) {
 
 @(test)
 part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
+	TEST_INPUT :: ```
+		##.#.#
+		...##.
+		#....#
+		..#...
+		#.#..#
+		####.#
+		```
+
+	testing.expect_value(t, part_2(TEST_INPUT, 5), 17)
 }
