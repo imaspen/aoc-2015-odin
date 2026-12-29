@@ -26,7 +26,26 @@ part_1 :: proc(input: string) -> int {
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	it := input
+	for aunt in aunt_iter(&it) {
+		if is_retro_target(aunt) do return aunt.id
+	}
+	panic("match not found")
+}
+
+is_retro_target :: proc(aunt: Aunt) -> bool {
+	return(
+		(aunt.cats.? or_else 8) > 7 &&
+		(aunt.trees.? or_else 4) > 3 &&
+		(aunt.pomeranians.? or_else 2) < 3 &&
+		(aunt.goldfish.? or_else 4) < 5 &&
+		is_valid(aunt.children, TARGET.children) &&
+		is_valid(aunt.samoyeds, TARGET.samoyeds) &&
+		is_valid(aunt.akitas, TARGET.akitas) &&
+		is_valid(aunt.vizslas, TARGET.vizslas) &&
+		is_valid(aunt.cars, TARGET.cars) &&
+		is_valid(aunt.perfumes, TARGET.perfumes) \
+	)
 }
 
 is_target :: proc(aunt: Aunt) -> bool {
