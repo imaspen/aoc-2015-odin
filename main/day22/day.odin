@@ -25,10 +25,13 @@ part_1 :: proc(input: string, player_hp := 50, player_mp := 500) -> int {
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	state := make_initial_state(input, 50, 500)
+	return search(state, true)
 }
 
-search :: proc(start_state: State) -> int {
+// 1309 too high
+
+search :: proc(start_state: State, hard_mode := false) -> int {
 	q := make_queue()
 	defer pq.destroy(&q)
 	dist := make(map[State]int)
@@ -44,6 +47,11 @@ search :: proc(start_state: State) -> int {
 		if state.boss.hp <= 0 do return state.mp_spent
 
 		next_state := state
+
+		if hard_mode && next_state.next_turn == .Player {
+			next_state.player.hp -= 1
+		}
+		if next_state.player.hp <= 0 do continue
 
 		player_armor := 0
 		if state.player.shield_durr > 0 {
@@ -200,9 +208,4 @@ parse_next_line :: proc(iter: ^string) -> int {
 part_1_test :: proc(t: ^testing.T) {
 	testing.expect_value(t, part_1("hp: 13\ndmg: 8", 10, 250), 226)
 	testing.expect_value(t, part_1("hp: 14\ndmg: 8", 10, 250), 641)
-}
-
-@(test)
-part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
 }
