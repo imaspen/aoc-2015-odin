@@ -37,7 +37,22 @@ part_1 :: proc(input: string) -> int {
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	registers: [Register]int
+	registers[.A] = 1
+	instructions: [dynamic]Instruction
+	defer delete(instructions)
+
+	line_it := input
+	for line in strings.split_lines_iterator(&line_it) {
+		append(&instructions, parse_line(line))
+	}
+
+	pc := 0
+	for 0 <= pc && pc < len(instructions) {
+		pc += execute_instr(&registers, instructions[pc])
+	}
+
+	return registers[.B]
 }
 
 execute_instr :: proc(registers: ^[Register]int, instruction: Instruction) -> (pc_offset := 1) {
@@ -142,9 +157,4 @@ part_1_test :: proc(t: ^testing.T) {
 		```
 
 	testing.expect_value(t, part_1(TEST_INPUT), 2)
-}
-
-@(test)
-part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
 }
