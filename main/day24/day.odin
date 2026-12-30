@@ -22,12 +22,20 @@ run :: proc(part: util.Part, input: string) -> string {
 
 part_1 :: proc(input: string) -> int {
 	weights := parse_input(input)
-
-	return search(weights[:]) or_else panic("failed to find valid permutation")
+	return(
+		search(weights[:], math.sum(weights[:]) / 3, 3) or_else panic(
+			"failed to find valid permutation",
+		) \
+	)
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	weights := parse_input(input)
+	return(
+		search(weights[:], math.sum(weights[:]) / 4, 4) or_else panic(
+			"failed to find valid permutation",
+		) \
+	)
 }
 
 parse_input :: proc(input: string) -> (res: [dynamic; 32]int) {
@@ -45,14 +53,13 @@ State :: struct {
 
 search :: proc(
 	weights: []int,
+	target: int,
+	groups: int,
 	skipped_weights := bit_set[0 ..< 32]{},
-	check_again := true,
 ) -> (
 	int,
 	bool,
 ) {
-	target := math.sum(weights) / 3
-
 	q: queue.Queue(State)
 	next_q: queue.Queue(State)
 	queue.init(&q)
@@ -87,8 +94,8 @@ search :: proc(
 			}
 		}
 		if best, ok := best_state.?; ok {
-			if check_again {
-				_, ok := search(weights, best.included, false)
+			if groups > 2 {
+				_, ok := search(weights, target, groups - 1, skipped_weights + best.included)
 				if ok {
 					return best_qe, true
 				}
@@ -113,5 +120,5 @@ part_1_test :: proc(t: ^testing.T) {
 
 @(test)
 part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
+	testing.expect_value(t, part_2("1\n2\n3\n4\n5\n7\n8\n9\n10\n11"), 44)
 }
