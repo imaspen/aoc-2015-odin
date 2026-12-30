@@ -41,7 +41,22 @@ part_1 :: proc(input: string) -> int {
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	it := input
+	for line in strings.split_lines_iterator(&it) {
+		if line == "" do break
+	}
+	target := it
+
+	count := -1
+	for i in 0 ..< len(target) {
+		char := target[i]
+		if !('A' <= char && char <= 'Z') do continue
+		count += 1
+		if char == 'A' && target[i + 1] == 'r' do count -= 1
+		if char == 'R' && target[i + 1] == 'n' do count -= 1
+		if char == 'Y' do count -= 2
+	}
+	return count
 }
 
 stringify_molecule :: proc(molecule: []Reacted_Atom) -> string {
@@ -190,9 +205,4 @@ part_1_test :: proc(t: ^testing.T) {
 		```
 
 	testing.expect_value(t, part_1(TEST_INPUT), 4)
-}
-
-@(test)
-part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
 }
