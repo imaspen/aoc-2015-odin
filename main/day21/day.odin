@@ -35,7 +35,18 @@ part_1 :: proc(input: string) -> int {
 }
 
 part_2 :: proc(input: string) -> int {
-	unimplemented("part 2 unimplemented")
+	loadouts := generate_loadouts(reverse = true)
+	defer pq.destroy(&loadouts)
+
+	boss := parse_boss(input)
+
+	for loadout in pq.pop_safe(&loadouts) {
+		if !wins_fight({100, loadout}, boss) {
+			return loadout.cost
+		}
+	}
+
+	panic("failed to find a losing loadout")
 }
 
 wins_fight :: proc(player, boss: Combatant) -> bool {
@@ -51,12 +62,8 @@ ttk :: proc(attacker, defender: Combatant) -> (res: int) {
 
 Q :: pq.Priority_Queue(Equipment)
 
-generate_loadouts :: proc() -> (q: Q) {
-	pq.init(
-		&q,
-		proc(a, b: Equipment) -> bool {return a.cost < b.cost},
-		pq.default_swap_proc(Equipment),
-	)
+generate_loadouts :: proc(reverse := false) -> (q: Q) {
+	pq.init(&q, reverse ? costs_more : costs_less, pq.default_swap_proc(Equipment))
 
 	for weapon in WEAPONS {
 		for armor in ARMOR {
@@ -75,6 +82,9 @@ generate_loadouts :: proc() -> (q: Q) {
 
 	return
 }
+
+costs_more :: proc(a, b: Equipment) -> bool {return a.cost > b.cost}
+costs_less :: proc(a, b: Equipment) -> bool {return a.cost < b.cost}
 
 Combatant :: struct {
 	hp:              int,
@@ -125,9 +135,4 @@ combine_equipment :: proc(loadout: ..Equipment) -> (res: Equipment) {
 @(test)
 part_1_test :: proc(t: ^testing.T) {
 	testing.expect(t, wins_fight({8, {0, 5, 5}}, {12, {0, 7, 2}}))
-}
-
-@(test)
-part_2_test :: proc(t: ^testing.T) {
-	// testing.expect_value(t, part_2(""), 0)
 }
